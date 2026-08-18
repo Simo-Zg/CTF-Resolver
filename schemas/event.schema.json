@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ctf-resolver.invalid/schemas/event.schema.json",
+  "title": "CTF Resolver Event",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "id", "timestamp", "run_id", "kind", "data"],
+  "properties": {
+    "schema_version": { "const": "ctf-resolver.event/2" },
+    "id": { "type": "string", "format": "uuid" },
+    "timestamp": { "type": "string", "format": "date-time" },
+    "run_id": { "type": "string", "format": "uuid" },
+    "kind": {
+      "enum": [
+        "run_started", "artifact_ingested", "sandbox_verified", "worker_started",
+        "worker_completed", "analysis_completed",
+        "finding_created", "action_failed", "policy_denied", "run_completed"
+      ]
+    },
+    "data": { "type": "object" }
+  }
+}

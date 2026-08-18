@@ -1,0 +1,84 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+
+permissions:
+  contents: read
+
+jobs:
+  rust:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Install Rust components
+        shell: pwsh
+        run: |
+          rustup update stable --no-self-update
+          rustup default stable
+          rustup component add rustfmt clippy
+      - name: Format
+        run: cargo fmt --all --check
+      - name: Test
+        run: cargo test --workspace --all-targets --locked
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+
+  linux-sandbox:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Install sandbox prerequisite
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes bubblewrap
+      - name: Start user manager
+        run: |
+          sudo loginctl enable-linger "$(id -un)"
+          sudo systemctl start "user@$(id -u).service"
+          echo "XDG_RUNTIME_DIR=/run/user/$(id -u)" >> "$GITHUB_ENV"
+          echo "DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$(id -u)/bus" >> "$GITHUB_ENV"
+      - name: Install static Rust target
+        run: |
+          rustup update stable --no-self-update
+          rustup default stable
+          rustup target add x86_64-unknown-linux-musl
+      - name: Build static controller and worker
+        run: cargo build --locked --release --bins --target x86_64-unknown-linux-musl
+      - name: Verify every Linux containment capability
+        run: |
+          target/x86_64-unknown-linux-musl/release/ctf-resolver sandbox verify --output json |
+            python3 -c 'import json,sys; status=json.load(sys.stdin); assert status["ready"] is True; assert status["verification"] == "passed"; assert len(status["capabilities"]) == 7; assert all(item["enforcement"] == "enforced" for item in status["capabilities"])'
+      - name: Analyze through the dedicated static worker
+        run: |
+          python3 - <<'PY'
+          import json
+          import pathlib
+          import subprocess
+          import tempfile
+
+          root = pathlib.Path(tempfile.mkdtemp(prefix="ctf-resolver-ci-"))
+          artifact = root / "hostile;name.bin"
+          artifact.write_bytes(b"hello\0token=must-not-log\0flag{sandbox_ci}\0")
+          command = [
+              "target/x86_64-unknown-linux-musl/release/ctf-resolver",
+              "analyze", str(artifact), "--no-ai", "--sandbox-worker",
+              "--runs-dir", str(root / "runs"), "--output", "json",
+          ]
+          completed = subprocess.run(command, capture_output=True, check=False)
+          assert completed.returncode == 1, completed.stderr.decode()
+          cli_result = json.loads(completed.stdout)
+          run = pathlib.Path(cli_result["run_directory"])
+          report = json.loads((run / "report.json").read_text())
+          manifest = json.loads((run / "manifest.json").read_text())
+          events = [json.loads(line) for line in (run / "events.jsonl").read_text().splitlines()]
+          assert report["security"]["sandboxed_worker_used"] is True
+          assert report["analysis"]["flag_candidates"] == ["flag{sandbox_ci}"]
+          assert manifest["analysis_execution"] == "safe-static-worker"
+          assert [event["kind"] for event in events][2:5] == [
+              "sandbox_verified", "worker_started", "worker_completed"
+          ]
+          projected = (run / "report.json").read_text() + (run / "report.md").read_text() + (run / "events.jsonl").read_text()
+          assert "must-not-log" not in projected
+          PY

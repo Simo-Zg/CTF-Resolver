@@ -1,0 +1,22 @@
+[package]
+name = "ctf-resolver-worker"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "ctf-resolver-worker"
+path = "src/main.rs"
+
+[dependencies]
+ctf-resolver-core = { version = "0.1.0", path = "../core" }
+serde_json.workspace = true
+sha2.workspace = true
+
+[target.'cfg(all(target_os = "linux", target_arch = "x86_64"))'.dependencies]
+libc.workspace = true
+seccompiler.workspace = true
+
+[lints]
+workspace = true

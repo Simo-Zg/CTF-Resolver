@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ctf-resolver.invalid/schemas/config.schema.json",
+  "title": "CTF Resolver Configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version"],
+  "properties": {
+    "schema_version": { "const": "ctf-resolver.config/1" },
+    "max_artifact_bytes": { "type": "integer", "minimum": 1, "maximum": 4294967296 },
+    "max_strings_bytes": { "type": "integer", "minimum": 1, "maximum": 16777216 },
+    "flag_patterns": {
+      "type": "array",
+      "maxItems": 16,
+      "items": { "type": "string", "minLength": 1, "maxLength": 256 }
+    }
+  }
+}
+

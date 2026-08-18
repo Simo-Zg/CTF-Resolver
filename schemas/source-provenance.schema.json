@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ctf-resolver.invalid/schemas/source-provenance.schema.json",
+  "title": "Vulnerability Source Provenance",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "source_kind", "source_record_id", "source_url", "retrieved_at", "content_sha256", "trust"],
+  "properties": {
+    "schema_version": { "const": "ctf-resolver.source-provenance/1" },
+    "source_kind": { "enum": ["cve_org", "nvd", "cisa_kev", "osv", "github_advisory", "vendor_advisory", "ctf_metadata"] },
+    "source_record_id": { "type": "string", "minLength": 1, "maxLength": 512 },
+    "source_url": { "type": "string", "format": "uri" },
+    "retrieved_at": { "type": "string", "format": "date-time" },
+    "content_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "license": { "type": ["string", "null"] },
+    "trust": { "enum": ["authoritative", "vendor", "community", "untrusted"] }
+  }
+}
+

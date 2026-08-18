@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ctf-resolver.invalid/schemas/worker-response.schema.json",
+  "title": "CTF Resolver Safe-Static Worker Response",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["protocol", "request_id", "outcome", "result", "problem"],
+  "properties": {
+    "protocol": { "const": "ctf-resolver.worker/2" },
+    "request_id": { "type": "string", "format": "uuid" },
+    "outcome": { "enum": ["succeeded", "failed", "denied"] },
+    "result": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["analysis", "findings_truncated", "syscall_policy"],
+          "properties": {
+            "analysis": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["file_type", "strings", "strings_truncated", "flag_candidates"],
+              "properties": {
+                "file_type": { "type": "string" },
+                "strings": { "type": "array", "maxItems": 10000, "items": { "type": "string", "maxLength": 4096 } },
+                "strings_truncated": { "type": "boolean" },
+                "flag_candidates": { "type": "array", "maxItems": 10000, "items": { "type": "string", "maxLength": 4096 } }
+              }
+            },
+            "findings_truncated": { "type": "boolean" },
+            "syscall_policy": { "const": "ctf-resolver.seccomp-deny/1" }
+          }
+        }
+      ]
+    },
+    "problem": { "type": ["string", "null"], "maxLength": 8192 }
+  }
+}

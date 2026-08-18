@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ctf-resolver.invalid/schemas/sandbox-status.schema.json",
+  "title": "CTF Resolver Sandbox Status",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "profile", "verification", "ready", "backend", "capabilities"],
+  "properties": {
+    "schema_version": { "const": "ctf-resolver.sandbox-status/2" },
+    "profile": { "const": "safe-static" },
+    "verification": { "enum": ["not_run", "passed", "failed"] },
+    "ready": { "type": "boolean" },
+    "backend": { "type": "string", "maxLength": 128 },
+    "capabilities": {
+      "type": "array",
+      "minItems": 7,
+      "maxItems": 7,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["capability", "enforcement", "detail"],
+        "properties": {
+          "capability": {
+            "enum": [
+              "process_tree_containment",
+              "read_only_input",
+              "isolated_writable_storage",
+              "network_denial",
+              "wall_clock_limit",
+              "memory_limit",
+              "output_limit"
+            ]
+          },
+          "enforcement": { "enum": ["missing", "enforced"] },
+          "detail": { "type": "string", "minLength": 1, "maxLength": 512 }
+        }
+      }
+    }
+  }
+}

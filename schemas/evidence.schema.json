@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ctf-resolver.invalid/schemas/evidence.schema.json",
+  "title": "CTF Resolver Evidence",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "id", "run_id", "kind", "state", "provenance_event_ids", "data"],
+  "properties": {
+    "schema_version": { "const": "ctf-resolver.evidence/1" },
+    "id": { "type": "string", "format": "uuid" },
+    "run_id": { "type": "string", "format": "uuid" },
+    "kind": {
+      "enum": ["artifact", "observation", "finding", "hypothesis", "conclusion", "flag_candidate", "failure"]
+    },
+    "state": { "enum": ["observed", "inferred", "candidate", "confirmed", "disproved", "inconclusive"] },
+    "provenance_event_ids": { "type": "array", "items": { "type": "string", "format": "uuid" } },
+    "data": { "type": "object" }
+  }
+}
+

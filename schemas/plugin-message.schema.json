@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ctf-resolver.invalid/schemas/plugin-message.schema.json",
+  "title": "CTF Resolver Plugin Message",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["protocol", "request_id", "action", "artifact_id", "limits"],
+  "properties": {
+    "protocol": { "const": "ctf-resolver.plugin/1" },
+    "request_id": { "type": "string", "format": "uuid" },
+    "action": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}$" },
+    "artifact_id": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["timeout_seconds", "memory_mb", "max_output_bytes", "network"],
+      "properties": {
+        "timeout_seconds": { "type": "integer", "minimum": 1, "maximum": 3600 },
+        "memory_mb": { "type": "integer", "minimum": 16, "maximum": 32768 },
+        "max_output_bytes": { "type": "integer", "minimum": 1, "maximum": 16777216 },
+        "network": { "const": "none" }
+      }
+    }
+  }
+}
+

@@ -1,0 +1,31 @@
+[workspace]
+members = ["crates/core", "crates/cli", "crates/worker"]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.78"
+license = "Apache-2.0"
+repository = "https://example.invalid/ctf-resolver"
+
+[workspace.dependencies]
+chrono = { version = "0.4.38", default-features = false, features = ["clock", "serde"] }
+clap = { version = "4.5.20", features = ["derive"] }
+regex = "1.11.1"
+libc = "0.2.161"
+seccompiler = "0.5.0"
+serde = { version = "1.0.214", features = ["derive"] }
+serde_json = "1.0.132"
+serde_yaml = { package = "serde_yaml_ng", version = "0.10.0" }
+sha2 = "0.10.8"
+sysinfo = { version = "0.30.13", default-features = false }
+uuid = { version = "1.11.0", features = ["v4", "serde"] }
+which = "7.0.0"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = "deny"
+pedantic = "warn"

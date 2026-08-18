@@ -1,0 +1,77 @@
+schema_version: ctf-resolver.tools/1
+tools:
+  - id: exiftool
+    kind: local-executable
+    categories: [forensics, steganography, metadata]
+    trust: untrusted-parser
+    risk: static
+    homepage: https://exiftool.org/
+    license: Artistic-1.0-Perl
+    executables: [exiftool]
+    version_command: [exiftool, -ver]
+    supported_platforms: [windows, linux, macos]
+    requires_network: false
+    accepts_secrets: false
+    installers:
+      windows:
+        source: WinGet official community repository
+        package: OliverBetz.ExifTool
+        command: [winget, install, --id, OliverBetz.ExifTool, --exact]
+        requires_privilege: false
+      linux:
+        source: Distribution package repository
+        package: libimage-exiftool-perl
+        command: [apt, install, libimage-exiftool-perl]
+        requires_privilege: true
+      macos:
+        source: Homebrew core
+        package: exiftool
+        command: [brew, install, exiftool]
+        requires_privilege: false
+  - id: file
+    kind: local-executable
+    categories: [foundation, file-type]
+    trust: untrusted-parser
+    risk: static
+    homepage: https://www.darwinsys.com/file/
+    license: BSD-2-Clause
+    executables: [file]
+    version_command: [file, --version]
+    supported_platforms: [linux, macos]
+    requires_network: false
+    accepts_secrets: false
+    installers:
+      linux:
+        source: Distribution package repository
+        package: file
+        command: [apt, install, file]
+        requires_privilege: true
+      macos:
+        source: Homebrew core
+        package: file-formula
+        command: [brew, install, file-formula]
+        requires_privilege: false
+  - id: strings
+    kind: local-executable
+    categories: [foundation, reversing]
+    trust: untrusted-parser
+    risk: static
+    homepage: https://www.gnu.org/software/binutils/
+    license: GPL-3.0-or-later
+    executables: [strings]
+    version_command: [strings, --version]
+    supported_platforms: [linux, macos]
+    requires_network: false
+    accepts_secrets: false
+    installers:
+      linux:
+        source: Distribution package repository
+        package: binutils
+        command: [apt, install, binutils]
+        requires_privilege: true
+      macos:
+        source: Apple Command Line Tools
+        package: CommandLineTools
+        command: [xcode-select, --install]
+        requires_privilege: false
+
